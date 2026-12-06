@@ -1,10 +1,11 @@
-# Robot Imitation Learning & VLA Policy Benchmark
+# Task 5: Robot Policy Fine-Tuning & Evaluation Bench
 
 ![PyTorch](https://img.shields.io/badge/PyTorch-CUDA-EE4C2C?logo=pytorch&logoColor=white)
 ![LeRobot](https://img.shields.io/badge/HuggingFace-LeRobot-FFD21E?logo=huggingface&logoColor=black)
 ![MuJoCo](https://img.shields.io/badge/Simulator-MuJoCo%20%7C%20LIBERO-00599C)
+![Hardware](https://img.shields.io/badge/GPU-RTX%204090%2024GB-76B900?logo=nvidia&logoColor=white)
 
-Systematic benchmarking of visuo-motor imitation learning policies (**ACT**, **Diffusion Policy**) and Vision-Language-Action (**SmolVLA**, **pi0.5**) models across bimanual manipulation (`AlohaInsertion-v0`) and multi-task manipulation (`LIBERO`).
+This repository contains the reproducible benchmarking pipeline, training configurations, evaluation scripts, and handover documentation for **Task 5 (Robot Policy Fine-Tuning and Evaluation Bench)** of the **SUTD-ROAR December Capability Sprint (Dec 3–11, 2026)**. Focused exclusively on Task 5, this bench evaluates both from-scratch visuo-motor imitation learning policies (**ACT**, **Diffusion Policy**) and pretrained Vision-Language-Action (**SmolVLA**, **pi0.5 LoRA**) models on a single NVIDIA RTX 4090 (24 GB) workstation across standardized simulation suites (`AlohaInsertion-v0` and `LIBERO`), establishing a reproducible fine-tuning and evaluation workflow ready for lab datasets from Task 6.
 
 ## Benchmark Matrix
 
@@ -52,4 +53,5 @@ https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/diffusion_st
 ```bash
 conda activate lerobot
 ./scripts/train_smolvla.sh 10000
+./scripts/eval_policy.sh lerobot/outputs/smolvla_libero_object/checkpoints/010000/pretrained_model libero libero_object lerobot/outputs/smolvla_eval_10k
 python3 scripts/parse_metrics.py logs/smolvla_libero_object_10k.log
