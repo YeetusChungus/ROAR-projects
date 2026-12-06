@@ -10,24 +10,39 @@ Systematic benchmarking of visuo-motor imitation learning policies (**ACT**, **D
 
 | Policy | Paradigm | Environment / Dataset | Steps | Batch | Peak VRAM | Status / Results |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **ACT** | Action Chunking Transformer (scratch) | `AlohaInsertion-v0` (`aloha_sim_insertion_human`) | 50K | 8 | 2.09 GB | Evaluated (`reward 3` grasp/align bottleneck) |
-| **Diffusion Policy** | Denoising Diffusion UNet (scratch) | `AlohaInsertion-v0` (`aloha_sim_insertion_human`) | 50K | 64 | 11.80 GB | Evaluated (`12–22%` full insertion) |
+| **ACT** | Action Chunking Transformer (scratch) | `AlohaInsertion-v0` (`aloha_sim_insertion_human`) | 50K | 8 | 2.09 GB | Evaluated (full insertion verified; grasp/align bottleneck) |
+| **Diffusion Policy** | Denoising Diffusion UNet (scratch) | `AlohaInsertion-v0` (`aloha_sim_insertion_human`) | 50K | 64 | 11.80 GB | Evaluated (training progression logged; pass clip pending) |
 | **SmolVLA** | Pretrained VLM + Action Expert (`smolvla_base`) | `LIBERO` (`lerobot/libero`) | 10K | 32 | ~7.93 GB | Fine-tuning (`freeze_vision_encoder=true`) |
 
-## Rollout Demos (`AlohaInsertion-v0`)
+## Rollout Progression (Pass vs. Failure Modes)
 
-| ACT (40K Steps — Ep 0) | Diffusion Policy (50K Steps — Ep 0) | Diffusion Policy (50K Steps — Ep 3) |
-| :---: | :---: | :---: |
-| https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/act_step40k_ep0_success.mp4 | https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/diffusion_50k_eval_ep0.mp4 | https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/diffusion_50k_eval_ep3.mp4 |
+### 1. Bimanual Peg Insertion (`AlohaInsertion-v0`)
+Comparing policy behavior across training checkpoints and failure modes on `aloha_sim_insertion_human` (50 demos):
+
+**ACT (40K Steps — Pass: Full Peg Insertion, `reward 4`)**
+
+https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/act_step40k_ep0_success.mp4
+
+**Diffusion Policy (20K Steps — Fail: Early Grasp / Approach)**
+
+https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/diffusion_step20k_fail.mp4
+
+**Diffusion Policy (40K Steps — Fail: Mid-Air Alignment Plateau, `reward 3`)**
+
+https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/diffusion_step40k_fail_align.mp4
+
+**Diffusion Policy (50K Steps — Pass: Full Peg Insertion)**
+
+> *Placeholder: `diffusion_step50k_pass.mp4` — to be added once a `success: true` rollout is captured from the 50K checkpoint.*
+
+### 2. Multi-Task Manipulation (`LIBERO` — `libero_object`)
+**SmolVLA (10K Fine-Tune — Pass / Fail Comparison Pending)**
+
+> *Placeholder: `smolvla_step10k_libero_pass.mp4` — to be added after the overnight 10K SmolVLA run and LIBERO evaluation complete.*
 
 ## Quickstart
 
 ```bash
-# 1. Activate environment
 conda activate lerobot
-
-# 2. Fine-tune SmolVLA on LIBERO (single-process pyav decoding, EGL rendering)
 ./scripts/train_smolvla.sh 10000
-
-# 3. Parse training logs or evaluation JSON metrics
 python3 scripts/parse_metrics.py logs/smolvla_libero_object_10k.log
