@@ -16,9 +16,9 @@ Systematic benchmarking of visuo-motor imitation learning policies (**ACT**, **D
 
 ## Rollout Demos (`AlohaInsertion-v0`)
 
-| ACT (50K Steps) | Diffusion Policy (50K Steps) |
-| :---: | :---: |
-| https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/act_aloha_insertion_sample.mp4 | https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/diffusion_aloha_insertion_sample.mp4 |
+| ACT (40K Steps — Ep 0) | Diffusion Policy (50K Steps — Ep 0) | Diffusion Policy (50K Steps — Ep 3) |
+| :---: | :---: | :---: |
+| https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/act_step40k_ep0_success.mp4 | https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/diffusion_50k_eval_ep0.mp4 | https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/diffusion_50k_eval_ep3.mp4 |
 
 ## Quickstart
 
