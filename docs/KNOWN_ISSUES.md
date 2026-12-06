@@ -9,3 +9,30 @@
 - **Symptom:** `RuntimeError: Event device type CUDA does not match blocking stream's device type CPU.` at step `9,081` (~18% of 50K Diffusion Policy run).
 - **Root Cause:** Multi-worker DataLoader `pin_memory` async CUDA stream synchronization conflict on image+state batches.
 - **Fix:** Relaunched with `--num_workers=0` so DataLoader collation runs on the main process.
+
+## 2026-12-06 to 2026-12-07 — Video Codec, DataLoader & CLI Fixes
+
+### 1. Broken / Unplayable H.264 Rollout Videos in Web Browsers & GitHub
+* **Symptom:** Raw `.mp4` rollout videos from `lerobot-eval` failed to play inline on GitHub or showed corrupted frames/streams.
+* **Root Cause:** Default video encoder output lacked web-compatible `yuv420p` pixel format and `faststart` moov atom placement.
+* **Fix:** Re-encoded curated clips with `ffmpeg -y -err_detect ignore_err -i <in.mp4> -vf "scale=640:-2" -c:v libx264 -crf 28 -pix_fmt yuv420p -movflags +faststart <out.mp4>` and generated 2-pass palette GIF previews in `assets/gifs/`.
+
+### 2. PyTorch DataLoader + FFmpeg / PyAV Multiprocessing Deadlock
+* **Symptom:** `lerobot-train` hung indefinitely during dataset loading on `lerobot/libero` when using multiple DataLoader workers.
+* **Root Cause:** Forked worker processes deadlocked against internal FFmpeg/PyAV threading and HuggingFace tokenizer parallelism.
+* **Fix:** Enforced `--num_workers=0`, `--dataset.video_backend=pyav`, `TOKENIZERS_PARALLELISM=false`, and `OMP_NUM_THREADS=1` in `scripts/train_smolvla.sh`.
+
+### 3. Headless MuJoCo Rendering Failure (`GLX` / Display Error)
+* **Symptom:** Evaluation and simulation rollouts failed when run inside detached `tmux` or SSH sessions without an active X11 display.
+* **Root Cause:** MuJoCo defaulted to GLX instead of headless EGL offscreen rendering.
+* **Fix:** Exported `MUJOCO_GL=egl` across all training and evaluation scripts (`scripts/train_smolvla.sh`, `scripts/eval_policy.sh`).
+
+### 4. `lerobot-train` / `lerobot-eval` CLI Validation & `repo_id` Errors
+* **Symptom:** Training/evaluation commands exited immediately on invalid policy/dataset CLI flags or missing local/hub `repo_id` formatting.
+* **Root Cause:** LeRobot draccus config parser requires exact dot-path flags (`--policy.type=smolvla`, `--policy.pretrained_path=lerobot/smolvla_base`, `--dataset.repo_id=lerobot/libero`, `--policy.push_to_hub=false`).
+* **Fix:** Standardized all invocation flags inside `scripts/train_smolvla.sh` and `scripts/eval_policy.sh` to prevent manual CLI typos.
+
+### 5. `AlohaInsertion-v0` Reward-3 Alignment Plateau (50-Demo Regime)
+* **Symptom:** Both ACT and Diffusion Policy consistently grasped the peg and aligned it near the socket (`reward 3`) but struggled to consistently complete tight peg insertion (`reward 4`) across 50 evaluation episodes.
+* **Root Cause:** High precision tolerance in bimanual peg insertion combined with compounding covariate shift on a small 50-demonstration dataset (`aloha_sim_insertion_human`).
+* **Fix:** Documented as a baseline benchmark limitation in `docs/RESULTS.md` and `README.md`, with pass/fail progression clips preserved for comparison.

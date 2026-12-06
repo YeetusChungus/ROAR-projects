@@ -37,3 +37,17 @@
 1. **Issue:** Running `lerobot-train` in the new `tmux` shell failed with `command not found` because the `lerobot` Conda environment was not activated.
 2. **How it was solved:** Ran `source ~/miniconda3/etc/profile.d/conda.sh && conda activate lerobot` inside `tmux` before launching and detaching (`Ctrl+b`, then `d`).
 3. **Evaluation (Effort Level):** **Low** — Trivial shell activation fix.
+
+## 2026-12-06 to 2026-12-07 — Benchmark Execution, Video Audit & Repo Engineering
+
+### 1. ALOHA Bimanual Insertion Baselines (`AlohaInsertion-v0`, 50K Steps)
+* **ACT (50K steps, batch size 8):** Completed full training and evaluation at `2.09 GB` peak VRAM. Verified full peg insertion (`reward 4`) on `act_step40k_ep0_success.mp4`, while noting a multi-episode plateau at `reward 3` (grasp and mid-air alignment without clearing final peg insertion tolerances).
+* **Diffusion Policy (50K steps, batch size 64):** Completed 50K training run (`11.80 GB` peak VRAM) and evaluation passes across checkpoints (`20K`, `40K`, `50K`). Captured progression clips showing early approach failure (`20K`) advancing to mid-air alignment (`40K`, `reward 3`), with `12–22%` full insertion reported in earlier summary runs and `0/50` in `diffusion_eval_50k` (additional success clip capture queued).
+
+### 2. SmolVLA Fine-Tuning Launch (`LIBERO`, 10K Steps)
+* **Configuration:** Launched `smolvla_base` fine-tuning on `lerobot/libero` (`batch_size=32`, `steps=10000`, `save_freq=2500`, `freeze_vision_encoder=true`, `train_expert_only=true`, `MUJOCO_GL=egl`, `--dataset.video_backend=pyav`, `--num_workers=0`) inside persistent `tmux` session `smolvla_l0`.
+* **Live Telemetry (Step 1K checkpoint):** Verified steady convergence (`loss: 0.573`, `0.570 s/step`, `56 samples/s`, `7.93 GB` peak VRAM).
+
+### 3. Reproducibility Tooling & Repository Restructure (`Templav/SUTD-ROAR-TASK5`)
+* **Scripts & Environment:** Exported `environment.yml` (`conda env export --from-history`) and added reproducible CLI runners (`scripts/train_smolvla.sh`, `scripts/eval_policy.sh`) plus automated telemetry/eval parser (`scripts/parse_metrics.py`).
+* **Documentation & Visuals:** Organized sprint logs into `docs/`, framed `README.md` around **Task 5 (SUTD-ROAR December Capability Sprint)** including **ACT**, **Diffusion Policy**, **SmolVLA**, and planned **pi0.5 (LoRA)** comparisons, and added compressed H.264 `yuv420p` MP4s (`assets/videos/`) alongside looping GIF previews (`assets/gifs/`).
