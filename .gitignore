@@ -18,3 +18,10 @@ logs/
 *secret*
 !docs/logs/
 !docs/logs/*
+
+# Benchmark outputs & large model weights
+lerobot/outputs/
+logs/*.log
+*.safetensors
+*.pt
+*.pth
