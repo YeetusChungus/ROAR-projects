@@ -25,3 +25,9 @@ logs/*.log
 *.safetensors
 *.pt
 *.pth
+
+# Ignore runtime telemetry logs, allow curated demo videos
+docs/logs/*.log
+!assets/
+!assets/videos/
+!assets/videos/*.mp4
