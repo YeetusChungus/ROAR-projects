@@ -31,3 +31,7 @@ docs/logs/*.log
 !assets/
 !assets/videos/
 !assets/videos/*.mp4
+
+# Allow curated rollout GIFs alongside original MP4s
+!assets/gifs/
+!assets/gifs/*.gif

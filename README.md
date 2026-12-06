@@ -21,13 +21,19 @@ Comparing policy behavior across training checkpoints and failure modes on `aloh
 
 **ACT (40K Steps — Pass: Full Peg Insertion, `reward 4`)**
 
+![act_step40k_ep0_success](assets/gifs/act_step40k_ep0_success.gif)
+
 https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/act_step40k_ep0_success.mp4
 
 **Diffusion Policy (20K Steps — Fail: Early Grasp / Approach)**
 
+![diffusion_step20k_fail](assets/gifs/diffusion_step20k_fail.gif)
+
 https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/diffusion_step20k_fail.mp4
 
 **Diffusion Policy (40K Steps — Fail: Mid-Air Alignment Plateau, `reward 3`)**
+
+![diffusion_step40k_fail_align](assets/gifs/diffusion_step40k_fail_align.gif)
 
 https://github.com/Templav/SUTD-ROAR-TASK5/raw/master/assets/videos/diffusion_step40k_fail_align.mp4
 
