@@ -36,3 +36,8 @@
 * **Symptom:** Both ACT and Diffusion Policy consistently grasped the peg and aligned it near the socket (`reward 3`) but struggled to consistently complete tight peg insertion (`reward 4`) across 50 evaluation episodes.
 * **Root Cause:** High precision tolerance in bimanual peg insertion combined with compounding covariate shift on a small 50-demonstration dataset (`aloha_sim_insertion_human`).
 * **Fix:** Documented as a baseline benchmark limitation in `docs/RESULTS.md` and `README.md`, with pass/fail progression clips preserved for comparison.
+
+### 6. SmolVLA Backward Pass Crash (`CUBLAS_STATUS_NOT_SUPPORTED`)
+* **Symptom:** Overnight SmolVLA fine-tuning (`lerobot/libero`) crashed at step ~1150 during `loss.backward()` with `RuntimeError: CUDA error: CUBLAS_STATUS_NOT_SUPPORTED when calling cublasGemmStridedBatchedEx(... CUDA_R_32F ... CUBLAS_GEMM_DEFAULT_TENSOR_OP)`.
+* **Root Cause:** cuBLAS rejected a strided batched `fp32` tensor-op GEMM kernel path on RTX 4090 under default TF32 matmul settings.
+* **Fix:** Set `NVIDIA_TF32_OVERRIDE=0` in the SmolVLA training environment and relaunched in `tmux` (`smolvla_r1`), verifying stable training past step 1150.
