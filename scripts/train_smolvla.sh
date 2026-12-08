@@ -7,6 +7,7 @@ OUT_DIR="${2:-lerobot/outputs/smolvla_libero_object}"
 export MUJOCO_GL=egl
 export TOKENIZERS_PARALLELISM=false
 export OMP_NUM_THREADS=1
+export NVIDIA_TF32_OVERRIDE=0
 
 lerobot-train \
   --policy.type=smolvla \
@@ -19,7 +20,7 @@ lerobot-train \
   --num_workers=0 \
   --batch_size=32 \
   --steps="${STEPS}" \
-  --save_freq=2500 \
+  --save_freq=1000 \
   --output_dir="${OUT_DIR}" \
   --job_name=smolvla_libero_object \
   --policy.device=cuda

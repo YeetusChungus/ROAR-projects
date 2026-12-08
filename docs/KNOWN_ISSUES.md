@@ -41,3 +41,9 @@
 * **Symptom:** Overnight SmolVLA fine-tuning (`lerobot/libero`) crashed at step ~1150 during `loss.backward()` with `RuntimeError: CUDA error: CUBLAS_STATUS_NOT_SUPPORTED when calling cublasGemmStridedBatchedEx(... CUDA_R_32F ... CUBLAS_GEMM_DEFAULT_TENSOR_OP)`.
 * **Root Cause:** cuBLAS rejected a strided batched `fp32` tensor-op GEMM kernel path on RTX 4090 under default TF32 matmul settings.
 * **Fix:** Set `NVIDIA_TF32_OVERRIDE=0` in the SmolVLA training environment and relaunched in `tmux` (`smolvla_r1`), verifying stable training past step 1150.
+
+### 6. SmolVLA Backward Pass Crash (`CUBLAS_STATUS_NOT_SUPPORTED` -> `tensor does not have a device`)
+* **Symptom 1 (Fixed):** Initial SmolVLA fine-tuning (`lerobot/libero`) crashed at step ~1150 during `loss.backward()` with `RuntimeError: CUDA error: CUBLAS_STATUS_NOT_SUPPORTED when calling cublasGemmStridedBatchedEx(... CUDA_R_32F ... CUBLAS_GEMM_DEFAULT_TENSOR_OP)`.
+* **Fix 1:** Added `export NVIDIA_TF32_OVERRIDE=0` and lowered `--save_freq=1000` in `scripts/train_smolvla.sh`. Confirmed training cleared step 1150 cleanly.
+* **Symptom 2 (Open / Investigating):** Relaunched run (`smolvla_libero_object_10k_r1.log`, started `2026-12-07 13:14:56`) reached step `1483/10000` (`loss: 0.537`, `7.93 GB` VRAM) before failing at `~13:32:23` inside `lerobot_train.py:279` (`accelerator.backward(loss)`) with `RuntimeError: tensor does not have a device`.
+* **Next Step:** Inspect frozen-parameter / `accelerate` precision interaction (`freeze_vision_encoder=true`, `train_expert_only=true`) and re-test once the RTX 4090 slot clears.

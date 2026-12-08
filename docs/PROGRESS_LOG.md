@@ -51,3 +51,8 @@
 ### 3. Reproducibility Tooling & Repository Restructure (`Templav/SUTD-ROAR-TASK5`)
 * **Scripts & Environment:** Exported `environment.yml` (`conda env export --from-history`) and added reproducible CLI runners (`scripts/train_smolvla.sh`, `scripts/eval_policy.sh`) plus automated telemetry/eval parser (`scripts/parse_metrics.py`).
 * **Documentation & Visuals:** Organized sprint logs into `docs/`, framed `README.md` around **Task 5 (SUTD-ROAR December Capability Sprint)** including **ACT**, **Diffusion Policy**, **SmolVLA**, and planned **pi0.5 (LoRA)** comparisons, and added compressed H.264 `yuv420p` MP4s (`assets/videos/`) alongside looping GIF previews (`assets/gifs/`).
+
+### 2026-12-08 (15:30) — SmolVLA Triage & Code Inspection
+* Confirmed `NVIDIA_TF32_OVERRIDE=0` resolved the step-1150 `CUBLAS_STATUS_NOT_SUPPORTED` failure; updated `scripts/train_smolvla.sh` with `NVIDIA_TF32_OVERRIDE=0` and `--save_freq=1000`.
+* Traced second failure (`RuntimeError: tensor does not have a device` at step `1483/10000`, `2026-12-07 13:32:23`) to `accelerator.backward(loss)` in `lerobot_train.py:279` with `freeze_vision_encoder=true` and `train_expert_only=true`.
+* Paused GPU re-test while RTX 4090 is occupied by Task 2 (`~10.4 GB` VRAM in use).
