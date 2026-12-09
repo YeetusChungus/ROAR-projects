@@ -56,3 +56,8 @@
 * Confirmed `NVIDIA_TF32_OVERRIDE=0` resolved the step-1150 `CUBLAS_STATUS_NOT_SUPPORTED` failure; updated `scripts/train_smolvla.sh` with `NVIDIA_TF32_OVERRIDE=0` and `--save_freq=1000`.
 * Traced second failure (`RuntimeError: tensor does not have a device` at step `1483/10000`, `2026-12-07 13:32:23`) to `accelerator.backward(loss)` in `lerobot_train.py:279` with `freeze_vision_encoder=true` and `train_expert_only=true`.
 * Paused GPU re-test while RTX 4090 is occupied by Task 2 (`~10.4 GB` VRAM in use).
+
+### 2026-12-09 (14:14) — SmolVLA `r2` Active Training & Watchdog Setup
+* Verified GPU availability (`NVIDIA GeForce RTX 4090`, CUDA 13.0) and launched `smolvla_r2` in `tmux` (`logs/smolvla_libero_object_10k_r2.log`) with `NVIDIA_TF32_OVERRIDE=0` and `--save_freq=1000`.
+* Dataset fetch (`457` files) completed at `14:09:41`; offline training (`10,000` steps, batch size `32`, `100M` learnable / `450M` total parameters) started at `14:10:04` and reached step `200` (`loss: 1.424`, `0.695 s/step`, `7.93 GB` model VRAM) at `14:12:24`.
+* Added `scripts/autolog_smolvla.sh` and started `smolvla_autolog` in `tmux` to poll VRAM, checkpoints, and milestones (`step 1000`, `step 1500+`) into `docs/PROGRESS_LOG.md`.
