@@ -47,3 +47,8 @@
 * **Fix 1:** Added `export NVIDIA_TF32_OVERRIDE=0` and lowered `--save_freq=1000` in `scripts/train_smolvla.sh`. Confirmed training cleared step 1150 cleanly.
 * **Symptom 2 (Open / Investigating):** Relaunched run (`smolvla_libero_object_10k_r1.log`, started `2026-12-07 13:14:56`) reached step `1483/10000` (`loss: 0.537`, `7.93 GB` VRAM) before failing at `~13:32:23` inside `lerobot_train.py:279` (`accelerator.backward(loss)`) with `RuntimeError: tensor does not have a device`.
 * **Next Step:** Inspect frozen-parameter / `accelerate` precision interaction (`freeze_vision_encoder=true`, `train_expert_only=true`) and re-test once the RTX 4090 slot clears.
+
+### 7. SmolVLA Step ~1774 Backward Crash (`CUDAStream.h:67` Non-CUDA Stream)
+* **Symptom:** `smolvla_libero_object_10k_r2.log` passed step `1483` and reached `~1774/10000` (`loss: 0.524` at step 1600, `7.93 GB` model VRAM) before aborting (`Aborted (core dumped)`) with:
+  `Expected stream_.device_type() == DeviceType::CUDA to be true, but got false.` (`CUDAStream.h:67` inside `torch::autograd::InputBuffer::add`).
+* **Status:** Checkpoint `001000` (`last -> 001000`) is saved and exported in `exports/smolvla_libero_object_20261210_135621.tar.gz` (`1.1 GB`). Resuming beyond step `1774` requires isolating which tensor/gradient path passes a non-CUDA `c10::Stream` into `InputBuffer::add`.
