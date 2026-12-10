@@ -115,3 +115,11 @@ frame #10: <unknown function> + 0x126720 (0x71bb40926720 in /lib/x86_64-linux-gn
 ### 2026-12-10 (14:15) — SmolVLA Step-1000 `libero_object` Evaluation Exported
 * Evaluated `lerobot/outputs/smolvla_libero_object/checkpoints/001000/pretrained_model` (`MUJOCO_GL=egl`, `batch_size=1`, `n_episodes=10`) into `outputs/eval/2026-12-10/13-59-04_libero_smolvla` (`0.0%` observed success rate at step `1000`).
 * Bundled evaluation outputs and rollout videos into `exports/smolvla_eval_1k_20261210_141528.tar.gz` (`17M`).
+
+### 2026-12-10 (14:24) — Workspace Migrated to `/data/projects/sprint_dec26`
+* Synced `sprint_dec26` to `/data/projects/sprint_dec26` via `rsync -aH`, preserving Git remotes (`personal`, `group`), history, exports, and checkpoint `001000` (`last -> 001000`).
+* Re-installed editable `lerobot` (`0.7.1`) pointing to `/data/projects/sprint_dec26/task5_policy_bench/lerobot/src/lerobot/__init__.py`.
+
+### 2026-12-10 — SmolVLA 2,000-Step Offline Dry Run (`aloha_sim_insertion_human`)
+* Ran 2,000-step offline SmolVLA training (`smolvla_base`, `freeze_vision_encoder=true`, `train_expert_only=true`, `batch_size=32`, `NVIDIA_TF32_OVERRIDE=0`) on `lerobot/aloha_sim_insertion_human` (`25K` frames, `50` episodes) in `tmux` (`smolvla_dryrun`).
+* Exported log, metrics summary, and final checkpoint (`last`) to `exports/`.
