@@ -189,3 +189,76 @@ A reviewer should verify:
 
 These are verification instructions, not a claim
 that every check was independently rerun during handover.
+
+## 11. Reproducing Training-Curve PNGs
+
+The TensorBoard export script is located at:
+
+src/visualization/export_tensorboard.py
+
+It reads the training logs for:
+- g1_tiny_v1
+- g1_lab_v1
+
+It generates three curves per policy:
+- Mean episode reward
+- Mean episode length
+- Mean global translation tracking error
+
+Run from the workstation:
+
+source /data/projects/sprint_dec26/envs/task2_train/bin/activate
+
+python /data/projects/sprint_dec26/task2_wbc_policy/export_tensorboard.py
+
+The six PNGs are saved in:
+
+final_results/training_curves/
+
+The script currently uses workstation-specific absolute paths.
+Update BASE when reproducing on another machine.
+
+## 12. Applying Source-Code Modifications
+
+ProtoMotions upstream commit:
+494e54d318228e16b4438d83f5e5a8c4e1167827
+
+Newton upstream commit:
+e4d3fb6ffcfa9a00408c89050560a152eed85b82
+
+Source patches:
+
+src/patches/protomotions_changes.patch
+src/patches/newton_changes.patch
+
+To reproduce the modifications:
+
+1. Clone the respective upstream repository.
+2. Check out the documented upstream commit.
+3. Apply the corresponding patch from the repository root.
+
+Example:
+
+git apply --check /path/to/protomotions_changes.patch
+git apply /path/to/protomotions_changes.patch
+
+Use newton_changes.patch for Newton.
+
+Both patches passed reverse-check verification against
+the modified workstation installations.
+
+Applying them to clean upstream checkouts has not yet
+been independently verified.
+
+## 13. Exact Python Package Versions
+
+The installed package snapshots are available at:
+
+requirements/task2_train_packages.txt
+requirements/newton_packages.txt
+
+These were exported using uv pip freeze.
+
+They document the installed package versions, but do not
+replace the need for compatible NVIDIA drivers, CUDA
+libraries, and simulator installations.
