@@ -111,3 +111,7 @@ frame #10: <unknown function> + 0x126720 (0x71bb40926720 in /lib/x86_64-linux-gn
 ### 2026-12-10 (14:15) — SmolVLA Step-1000 `libero_object` Evaluation Exported
 * Evaluated `lerobot/outputs/smolvla_libero_object/checkpoints/001000/pretrained_model` (`MUJOCO_GL=egl`, `batch_size=1`, `n_episodes=10`) into `outputs/eval/2026-12-10/13-59-04_libero_smolvla` (`0.0%` observed success rate at step `1000`).
 * Bundled evaluation outputs and rollout videos into `exports/smolvla_eval_1k_20261210_141528.tar.gz` (`17M`).
+
+### 2026-12-10 (14:15) — SmolVLA Step-1000 `libero_object` Evaluation Exported
+* Evaluated `lerobot/outputs/smolvla_libero_object/checkpoints/001000/pretrained_model` (`MUJOCO_GL=egl`, `batch_size=1`, `n_episodes=10`) into `outputs/eval/2026-12-10/13-59-04_libero_smolvla` (`0.0%` observed success rate at step `1000`).
+* Bundled evaluation outputs and rollout videos into `exports/smolvla_eval_1k_20261210_141528.tar.gz` (`17M`).
