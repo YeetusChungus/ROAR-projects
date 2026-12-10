@@ -103,3 +103,7 @@ frame #10: <unknown function> + 0x126720 (0x71bb40926720 in /lib/x86_64-linux-gn
 
 ### 2026-12-09 (14:17) — Added Diffusion Policy 50K Rollout Placeholder
 * Documented **Diffusion Policy (50K Steps — Pass: Full Peg Insertion)** with placeholder `diffusion_step50k_pass.mp4` (to be added once a `success: true` rollout is captured from the 50K checkpoint).
+
+### 2026-12-10 (13:58) — SmolVLA `r2` Checkpointed (`001000`) & Exported
+* `smolvla_r2` saved checkpoint `001000` (`last -> 001000`) and progressed past step `1483` up to `~2K` steps (`51K` samples, `loss: 0.524`, `0.735 s/step`, `7.93 GB` VRAM) before aborting in `torch::autograd::Engine` (`Aborted (core dumped)`).
+* Exported logs, watchdog output, metric summary, scripts, and `checkpoint_last` (`001000`) to `exports/smolvla_libero_object_20261210_135621.tar.gz` (`1.1 GB`).
