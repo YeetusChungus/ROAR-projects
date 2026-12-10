@@ -55,3 +55,6 @@ conda activate lerobot
 ./scripts/train_smolvla.sh 10000
 ./scripts/eval_policy.sh lerobot/outputs/smolvla_libero_object/checkpoints/010000/pretrained_model libero libero_object lerobot/outputs/smolvla_eval_10k
 python3 scripts/parse_metrics.py logs/smolvla_libero_object_10k.log
+
+### Diffusion Policy (50K Steps — Pass: Full Peg Insertion)
+Placeholder: `diffusion_step50k_pass.mp4` — to be added once a `success: true` rollout is captured from the 50K checkpoint.
