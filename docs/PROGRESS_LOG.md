@@ -107,3 +107,7 @@ frame #10: <unknown function> + 0x126720 (0x71bb40926720 in /lib/x86_64-linux-gn
 ### 2026-12-10 (13:58) — SmolVLA `r2` Checkpointed (`001000`) & Exported
 * `smolvla_r2` saved checkpoint `001000` (`last -> 001000`) and progressed past step `1483` up to `~2K` steps (`51K` samples, `loss: 0.524`, `0.735 s/step`, `7.93 GB` VRAM) before aborting in `torch::autograd::Engine` (`Aborted (core dumped)`).
 * Exported logs, watchdog output, metric summary, scripts, and `checkpoint_last` (`001000`) to `exports/smolvla_libero_object_20261210_135621.tar.gz` (`1.1 GB`).
+
+### 2026-12-10 (14:15) — SmolVLA Step-1000 `libero_object` Evaluation Exported
+* Evaluated `lerobot/outputs/smolvla_libero_object/checkpoints/001000/pretrained_model` (`MUJOCO_GL=egl`, `batch_size=1`, `n_episodes=10`) into `outputs/eval/2026-12-10/13-59-04_libero_smolvla` (`0.0%` observed success rate at step `1000`).
+* Bundled evaluation outputs and rollout videos into `exports/smolvla_eval_1k_20261210_141528.tar.gz` (`17M`).
