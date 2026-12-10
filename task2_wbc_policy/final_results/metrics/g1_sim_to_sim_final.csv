@@ -1,0 +1,5 @@
+policy,dataset,simulator,motions,success_rate_percent,mean_joint_error_rad,mean_root_error_cm,status
+g1_tiny_v1,public_56_motions,isaaclab,56,92.8571,0.105676,7.344617,completed
+g1_tiny_v1,public_56_motions,newton,56,19.6429,0.258611,60.111912,provisional
+g1_lab_v1,task1_retargeted_20_motions,isaaclab,20,95.0,0.205459,6.662492,static_motion_limitation
+g1_lab_v1,task1_retargeted_20_motions,newton,20,0.0,0.439251,89.483353,provisional_static_motion_limitation
