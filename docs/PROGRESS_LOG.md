@@ -123,3 +123,7 @@ frame #10: <unknown function> + 0x126720 (0x71bb40926720 in /lib/x86_64-linux-gn
 ### 2026-12-10 — SmolVLA 2,000-Step Offline Dry Run (`aloha_sim_insertion_human`)
 * Ran 2,000-step offline SmolVLA training (`smolvla_base`, `freeze_vision_encoder=true`, `train_expert_only=true`, `batch_size=32`, `NVIDIA_TF32_OVERRIDE=0`) on `lerobot/aloha_sim_insertion_human` (`25K` frames, `50` episodes) in `tmux` (`smolvla_dryrun`).
 * Exported log, metrics summary, and final checkpoint (`last`) to `exports/`.
+
+### 2026-12-11 — π0.5 (LoRA) 2,000-Step Fine-Tune (`lerobot/libero`)
+- Trained `lerobot/pi05_base` with LoRA (`--policy.use_peft=true`, `--policy.gradient_checkpointing=true`, `--policy.dtype=bfloat16`, `--policy.empty_cameras=1`, `batch_size=1`, `steps=2000`, `1.35M` learnable / `4.14B` total parameters) on `lerobot/libero` (`273K` frames, `1,693` episodes) with cache on `/data/hf_cache`.
+- Completed in `08:46` at `3.80 step/s` (`0.263 s/step`, `mem_gb:9.16`, final step `2000` loss `0.373`); saved checkpoints `001000` and `002000` (`last`) and exported `exports/pi05_lora_2k_20261211_151910.tar.gz` (`20M`).
