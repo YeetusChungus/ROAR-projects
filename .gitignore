@@ -35,3 +35,6 @@ docs/logs/*.log
 # Allow curated rollout GIFs alongside original MP4s
 !assets/gifs/
 !assets/gifs/*.gif
+__pycache__/
+*.pyc
+exports/
