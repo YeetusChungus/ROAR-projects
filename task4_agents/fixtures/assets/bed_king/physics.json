@@ -1,0 +1,11 @@
+{
+  "category": "bed",
+  "size_m": [
+    2.03,
+    1.93,
+    0.5
+  ],
+  "mass_kg": 80.0,
+  "friction": 0.5,
+  "static": true
+}

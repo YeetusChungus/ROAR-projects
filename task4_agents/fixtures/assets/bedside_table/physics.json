@@ -1,0 +1,11 @@
+{
+  "category": "bedside_table",
+  "size_m": [
+    0.45,
+    0.4,
+    0.55
+  ],
+  "mass_kg": 8.0,
+  "friction": 0.5,
+  "static": false
+}
