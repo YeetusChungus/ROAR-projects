@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+pipeline_src/
+*.mp4
+scenes/
+traces/
+traces/
+traces/

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "simtools": {
+      "command": ".venv/bin/python",
+      "args": [
+        "simtools/server.py"
+      ]
+    }
+  }
+}

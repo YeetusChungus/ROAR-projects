@@ -1,0 +1,9 @@
+trace: 20261211-125126_6.jsonl
+outcome: pass | repairs: 0 | model calls: 3 | model seconds: 23.0
+objects: [('trolley', 0.73, 2.0)]
+trace: 20261211-125150_6.jsonl
+outcome: pass | repairs: 0 | model calls: 3 | model seconds: 25.0
+objects: [('trolley', 0.73, 0.0)]
+trace: 20261211-125215_6.jsonl
+outcome: pass | repairs: 0 | model calls: 3 | model seconds: 22.5
+objects: [('trolley', -0.73, 0.0)]
