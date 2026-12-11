@@ -1,0 +1,121 @@
+diff --git a/protomotions/agents/evaluators/mimic_evaluator.py b/protomotions/agents/evaluators/mimic_evaluator.py
+index a336d54..0ca8564 100644
+--- a/protomotions/agents/evaluators/mimic_evaluator.py
++++ b/protomotions/agents/evaluators/mimic_evaluator.py
+@@ -96,6 +96,20 @@ class MimicEvaluator(BaseEvaluator):
+                 metrics, num_motions, motion_num_frames, max_eval_steps
+             )
+ 
++
++        for name in (
++            "joint_angle_error_rad",
++            "root_position_error_cm",
++            "pelvis_fall_proxy",
++        ):
++            metrics[name] = MotionMetrics(
++                num_motions,
++                motion_num_frames,
++                max_eval_steps,
++                1,
++                device=self.device,
++            )
++
+         # Add actions metric for action smoothness computation
+         num_dofs = self.env.robot_config.kinematic_info.num_dofs
+         metrics["actions"] = MotionMetrics(
+@@ -324,7 +338,35 @@ class MimicEvaluator(BaseEvaluator):
+         gr_err = gr_diff.mean(-1)
+         gr_err_degrees = gr_err * 180 / torch.pi
+         
++
++        # FOUR_METRIC_V2
++        actual_dof = current_state.dof_pos[active_env_ids]
++        reference_dof = ref_state.dof_pos[active_env_ids]
++
++        if actual_dof.shape != reference_dof.shape:
++            raise RuntimeError("Joint-state shape mismatch")
++
++        joint_angle_error_rad = (
++            actual_dof - reference_dof
++        ).abs().mean(dim=-1)
++
++        actual_root = gt[active_env_ids, 0, :]
++        reference_root = ref_gt[active_env_ids, 0, :]
++
++        root_position_error_cm = (
++            torch.linalg.vector_norm(
++                actual_root - reference_root, dim=-1
++            ) * 100.0
++        )
++
++        pelvis_fall_proxy = (
++            actual_root[:, 2] < reference_root[:, 2] - 0.30
++        ).float()
++
+         return {
++            "joint_angle_error_rad": joint_angle_error_rad,
++            "root_position_error_cm": root_position_error_cm,
++            "pelvis_fall_proxy": pelvis_fall_proxy,
+             "gt_err": gt_err[active_env_ids],
+             "gr_err": gr_err[active_env_ids],
+             "gr_err_degrees": gr_err_degrees[active_env_ids],
+@@ -404,6 +446,12 @@ class MimicEvaluator(BaseEvaluator):
+         # Log base metrics with mean/max/min aggregations
+         # Only log metrics that were actually collected
+         available_keys = [k for k in self.config.eval_metric_keys if k in metrics]
++
++        available_keys.extend([
++            "joint_angle_error_rad",
++            "root_position_error_cm",
++            "pelvis_fall_proxy",
++        ])
+         base_metrics_log = self._gen_metrics(metrics, available_keys)
+         to_log.update(base_metrics_log)
+ 
+diff --git a/protomotions/simulator/newton/simulator.py b/protomotions/simulator/newton/simulator.py
+index efea926..8a1ad21 100644
+--- a/protomotions/simulator/newton/simulator.py
++++ b/protomotions/simulator/newton/simulator.py
+@@ -173,11 +173,7 @@ class NewtonSimulator(Simulator):
+             zeros = torch.zeros(self.num_envs, 1, self.robot_config.number_of_actions,
+                                 device=self.device, dtype=torch.float32)
+ 
+-            if self.control_type == ControlType.BUILT_IN_PD:
+-                self.robot_view.set_attribute("joint_target_pos", self.control,
+-                                              wp.from_torch(zeros, dtype=wp.float32))
+-            else:
+-                self._update_pd_targets(zeros.squeeze(1))
++            self._update_pd_targets(zeros.squeeze(1))
+ 
+             with wp.ScopedCapture() as capture:
+                 self._simulate()
+@@ -823,7 +819,7 @@ class NewtonSimulator(Simulator):
+         """Run physics simulation for one frame (decimation substeps)."""
+         for _ in range(self.decimation):
+             self.state_0.clear_forces()
+-            if self.control_type == ControlType.PROPORTIONAL:
++            if self.control_type in (ControlType.BUILT_IN_PD, ControlType.PROPORTIONAL):
+                 self._apply_pd_kernel(self.state_0)
+             elif self.control_type == ControlType.TORQUE:
+                 self._apply_torques_kernel_method()
+@@ -854,7 +850,19 @@ class NewtonSimulator(Simulator):
+         """Performs a physics simulation step."""
+         # Update control targets before simulation
+         if self.control_type == ControlType.BUILT_IN_PD:
+-            self._apply_control()
++            pd_targets = self._action_to_pd_targets(self._common_actions)
++
++            if (
++                self._domain_randomization is not None
++                and "action_noise" in self._domain_randomization
++            ):
++                pd_targets[
++                    ..., self._domain_randomization["action_noise"]["dof_indices"]
++                ] += self._domain_randomization["action_noise"]["action_noise"]
++
++            sim_targets = pd_targets[:, self.data_conversion.dof_convert_to_sim]
++            self._update_pd_targets(sim_targets.contiguous())
++
+         elif self.control_type == ControlType.PROPORTIONAL:
+             pd_tar = self._action_to_pd_targets(self._common_actions)
+             if self._domain_randomization is not None and "action_noise" in self._domain_randomization:

@@ -1,0 +1,4 @@
+policy,checkpoint,dataset,motions,success_rate_percent,mean_joint_error_rad,mean_root_error_cm
+pretrained,data/pretrained_models/motion_tracker/g1-amass/last.ckpt,public_56_motions,56,96.4286,0.06908,10.429481
+self_trained,results/g1_tiny_v1/last.ckpt,public_56_motions,56,92.8571,0.105676,7.344617
+g1_lab_v1,results/g1_lab_v1/last.ckpt,task1_retargeted_20_motions,20,95.000000,0.205459,6.662492

@@ -1,0 +1,23 @@
+diff --git a/newton/_src/solvers/mujoco/solver_mujoco.py b/newton/_src/solvers/mujoco/solver_mujoco.py
+index c6029523..ea186158 100644
+--- a/newton/_src/solvers/mujoco/solver_mujoco.py
++++ b/newton/_src/solvers/mujoco/solver_mujoco.py
+@@ -1530,13 +1530,15 @@ class SolverMuJoCo(SolverBase):
+                     general_args["actdim"] = int(actdim)
+             if hasattr(mujoco_attrs, "actuator_dyntype"):
+                 dyntype = int(mujoco_attrs.actuator_dyntype.numpy()[mujoco_act_idx])
+-                general_args["dyntype"] = dyntype
++                general_args["dyntype"] = mujoco.mjtDyn(dyntype)
++
+             if hasattr(mujoco_attrs, "actuator_gaintype"):
+                 gaintype = int(mujoco_attrs.actuator_gaintype.numpy()[mujoco_act_idx])
+-                general_args["gaintype"] = gaintype
++                general_args["gaintype"] = mujoco.mjtGain(gaintype)
++
+             if hasattr(mujoco_attrs, "actuator_biastype"):
+                 biastype = int(mujoco_attrs.actuator_biastype.numpy()[mujoco_act_idx])
+-                general_args["biastype"] = biastype
++                general_args["biastype"] = mujoco.mjtBias(biastype)
+ 
+             # Map trntype integer to MuJoCo enum and override default in general_args
+             trntype_enum = {
