@@ -1,9 +1,0 @@
-== Bed against the right wall.
-outcome: pass | repairs: 0 | model calls: 3 | model seconds: 29.5
-objects: [('bed_queen', 1.48, 0.6), ('desk', -1.5, 1.68), ('chair', -1.5, 1.0), ('wardrobe', -2.18, -0.5)]
-== Bed against the far wall, centred.
-outcome: pass | repairs: 0 | model calls: 3 | model seconds: 32.7
-objects: [('bed_queen', 0.0, 1.18), ('desk', -2.18, -0.5), ('chair', -1.5, -0.5), ('wardrobe', 2.18, -0.5)]
-== Wardrobe against the left wall, bed against the right wall.
-outcome: pass | repairs: 0 | model calls: 3 | model seconds: 29.0
-objects: [('wardrobe', -2.18, 0.0), ('bed_queen', 1.48, 0.0), ('desk', -0.5, 1.68), ('chair', -0.5, 1.03)]
