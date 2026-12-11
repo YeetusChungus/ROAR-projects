@@ -10,12 +10,13 @@ All work runs on the shared lab workstation `EPD-2100000736` under the shared ac
 
 | Component | Specification / Path | Why It Matters |
 | :--- | :--- | :--- |
-| **GPU** | NVIDIA GeForce RTX 4090 (`24,564 MiB` VRAM) | Hard ceiling for model weights + activations + optimizer states. |
+| **GPU** | NVIDIA GeForce RTX 4090 (24,564 MiB VRAM) | Hard ceiling for model weights, activations, and optimizer states. |
 | **Driver / CUDA** | Driver `580.196.07` / CUDA `13.0` | Verified with PyTorch `2.15.0+cu132` and PEFT `0.22.0`. |
 | **Project Root** | `/data/projects/sprint_dec26/task5_policy_bench` | All code, logs, checkpoints, and exports live here. |
 | **HF / Package Caches** | `/data/hf_cache`, `/data/cache/uv`, `/data/cache/pip` | **Critical:** `/home` has limited quota. Downloading `pi05_base` or `lerobot/libero` to `~/.cache` will fill `/home` and crash jobs. |
 
-**Mandatory Environment Variables (set in every shell and `tmux` subshell):**
+Mandatory environment variables (set in every shell and `tmux` subshell):
+
 ```bash
 export HF_HOME=/data/hf_cache
 export HUGGINGFACE_HUB_CACHE=/data/hf_cache/hub
@@ -23,10 +24,12 @@ export UV_CACHE_DIR=/data/cache/uv
 export PIP_CACHE_DIR=/data/cache/pip
 export MUJOCO_GL=egl
 export TOKENIZERS_PARALLELISM=false
-Shared Workstation Rule: Other lab members run jobs under imran. Never kill unfamiliar tmux sessions (for example, g1_lab_train belongs to Unitree G1 / Isaac Lab work) without first inspecting them via tmux list-panes -t <session> and tmux capture-pane -pt <session> -S -20.
+```
+
+**Shared Workstation Rule:** Other lab members run jobs under `imran`. Avoid killing unfamiliar `tmux` sessions (for example, `g1_lab_train` belongs to Unitree G1 / Isaac Lab work) without first inspecting them via `tmux list-panes -t <session>` and `tmux capture-pane -pt <session> -S -20`.
 
 ## 3. Environment Setup & Gated Tokenizer Authentication
-The `lerobot` Conda environment (`/home/imran/miniconda3/envs/lerobot`) is exported to `environment.yml`. Two setup details will immediately break a fresh run if missed:
+The `lerobot` Conda environment (`/home/imran/miniconda3/envs/lerobot`) is exported to `environment.yml`. Two setup details will cause a fresh run to fail if missed:
 
 1. **`peft` Dependency:** Passing `--policy.use_peft=true` requires `peft>=0.13.0` (verified at `0.22.0`). Without it, `lerobot-train` fails during policy initialization.
 2. **Gated PaliGemma Tokenizer (`google/paligemma-3b-pt-224`):** `lerobot/pi05_base` uses the PaliGemma-3B VLM backbone and downloads its tokenizer from `google/paligemma-3b-pt-224`, which is a **gated Hugging Face repository**.
@@ -34,21 +37,21 @@ The `lerobot` Conda environment (`/home/imran/miniconda3/envs/lerobot`) is expor
    - **Fix:** Accept Google's license on Hugging Face, generate a read token, log in via `hf auth login --token "$HF_TOKEN"`, and **explicitly pass `HF_TOKEN="$HF_TOKEN"` inside `tmux new -d` commands** so detached subshells inherit authentication.
 
 ## 4. Memory Engineering: Fitting 4.14B pi0.5 into 9.16 GB VRAM
-A naive full fine-tune of `lerobot/pi05_base` (`4,144,757,520` parameters) cannot fit on a 24 GB RTX 4090: in FP32, weights alone take ~16.6 GB, gradients add ~16.6 GB, and AdamW first/second moments add ~33.2 GB (**~66+ GB before activations**).
+A full fine-tune of `lerobot/pi05_base` (4,144,757,520 parameters) cannot fit on a 24 GB RTX 4090: in FP32, weights alone take ~16.6 GB, gradients add ~16.6 GB, and AdamW first/second moments add ~33.2 GB (~66+ GB before activations).
 
 | Technique | Flag | Effect on Memory & Speed |
 | :--- | :--- | :--- |
-| **LoRA (PEFT)** | `--policy.use_peft=true` | Freezes the 4.14B base weights and trains only **`1,352,704` LoRA parameters (~0.033%)**, eliminating ~99.97% of gradient and optimizer-state memory. |
+| **LoRA (PEFT)** | `--policy.use_peft=true` | Freezes the 4.14B base weights and trains only **1,352,704 LoRA parameters (~0.033%)**, eliminating ~99.97% of gradient and optimizer-state memory. |
 | **BFloat16 Precision** | `--policy.dtype=bfloat16` | Halves base weight and activation footprint vs. FP32 while preserving dynamic range. |
 | **Gradient Checkpointing** | `--policy.gradient_checkpointing=true` | Discards intermediate forward activations and recomputes them during backward pass. |
 | **Micro-Batch Size = 1** | `--batch_size=1` | Minimizes peak activation memory per step. |
 
-**Result:** Peak steady-state VRAM dropped to **`9.16 GB`** (`mem_gb:9.16`), leaving over 15 GB of headroom on the RTX 4090 while maintaining **`3.80 step/s`** (`0.263 s/step`).
+**Result:** Peak steady-state VRAM dropped to **9.16 GB** (`mem_gb:9.16`), leaving over 15 GB of headroom on the RTX 4090 while maintaining **3.80 step/s** (`0.263 s/step`).
 
 ## 5. Sensor & Camera Alignment (`lerobot/libero` -> `pi05_base`)
 `lerobot/pi05_base` was pretrained with **three** RGB camera slots: `observation.images.base_0_rgb`, `observation.images.left_wrist_0_rgb`, and `observation.images.right_wrist_0_rgb`.
 
-However, `lerobot/libero` (`273,465` frames, `1,693` episodes, decoded with `--dataset.video_backend=pyav`) only provides **two** camera streams: `observation.images.image` (third-person agent view) and `observation.images.image2` (wrist view).
+However, `lerobot/libero` (273,465 frames, 1,693 episodes, decoded with `--dataset.video_backend=pyav`) only provides **two** camera streams: `observation.images.image` (third-person agent view) and `observation.images.image2` (wrist view).
 
 - **`--rename_map`:** Maps `observation.images.image` -> `observation.images.base_0_rgb` and `observation.images.image2` -> `observation.images.left_wrist_0_rgb`.
 - **`--policy.empty_cameras=1`:** Instructs `PI05Policy` (`lerobot/src/lerobot/policies/pi05/modeling_pi05.py:1432`) to detect `missing_img_keys` and dynamically synthesize an empty/masked image tensor for the missing third camera slot (`right_wrist_0_rgb`) during the forward pass.
