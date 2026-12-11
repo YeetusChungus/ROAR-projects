@@ -38,3 +38,4 @@ docs/logs/*.log
 __pycache__/
 *.pyc
 exports/
+*.webm
